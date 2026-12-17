@@ -2,12 +2,34 @@
 #include <algorithm>
 
 HWND buttons[9];
+char current = 'X';
+char board[9] = { ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ' };
+int lines[8][3] = {
+    {0, 1, 2}, {3, 4, 5}, {6, 7, 8},   
+    {0, 3, 6}, {1, 4, 7}, {2, 5, 8},   
+    {0, 4, 8}, {2, 4, 6}              
+};
+
 int screenW = GetSystemMetrics(SM_CXSCREEN);
 int screenH = GetSystemMetrics(SM_CYSCREEN);
 int winW = screenW / 4;     // Set window width to 1/4 of screen width
 int winH = screenH / 2;     // Set window height to 1/2 of screen height
 int x = (screenW - winW) / 2;        // Calculate x position to center the window
 int y = (screenH - winH) / 2;        // Calculate y position to center the window
+
+bool checkWin(char player) {
+    for (int k = 0; k < 8; k++) {
+        int a = lines[k][0];
+        int b = lines[k][1];
+        int c = lines[k][2];
+
+        if (board[a] == player && board[b] == player && board[c] == player) {
+            return true;
+        }
+    }
+    return false;
+}
+
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
    if (msg == WM_CREATE) {
@@ -49,7 +71,31 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         int id = LOWORD(wParam);
         if (id >= 100 && id <= 108) {
             int i = id - 100;
-            SetWindowTextW(buttons[i], L"X");
+
+            wchar_t text[2];
+            GetWindowTextW(buttons[i], text, 2);
+            if (text[0] != 0) {
+                return 0;       
+            }
+
+            wchar_t symbol[2] = { (wchar_t)current, 0 };
+            SetWindowTextW(buttons[i], symbol);
+            board[i] = current;
+
+            if (checkWin(current)) {
+                if (current == 'X') {
+                    MessageBoxW(hwnd, L"X-მა", L"მოიგო", MB_OK);
+                } else {
+                    MessageBoxW(hwnd, L"O-მა", L"მოიგო", MB_OK);
+                }
+                return 0;
+            }
+
+            if (current == 'X') {
+                current = 'O';
+            } else {
+                current = 'X';
+            }
         }
         return 0;
     }
